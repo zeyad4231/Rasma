@@ -1,10 +1,14 @@
-"""Pydantic data contracts (SPEC section 6) with the single-model rules from section 7."""
+"""Pydantic data contracts (SPEC section 6).
+
+The content rules from SPEC section 7 (word limits, unique options, 2-3 questions...) live in
+`pipeline/check.py`, not here, so that a model answer that breaks them can still be parsed,
+reported back to the model for a retry, and returned with `meta.check_failed` if it fails again.
+"""
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, model_validator
 
-MAX_DEFINITION_WORDS = 30
 Format = Literal["DIRECT", "STEPS", "INTERACTIVE"]
 Component = Literal[
     "worked-steps", "definition-cards", "function-explorer", "process-stepper", "freeform"
@@ -14,14 +18,6 @@ Component = Literal[
 class Term(BaseModel):
     term: str
     definition: str
-
-    @field_validator("definition")
-    @classmethod
-    def _short_definition(cls, v: str) -> str:
-        words = len(v.split())
-        if words > MAX_DEFINITION_WORDS:
-            raise ValueError(f"definition has {words} words; max is {MAX_DEFINITION_WORDS}")
-        return v
 
 
 class PageContent(BaseModel):
@@ -39,42 +35,53 @@ class Route(BaseModel):
     reason: str
 
 
-class Block(BaseModel):
-    """One renderable unit. `data` is validated per kind in later chunks."""
+class Step(BaseModel):
+    label: str  # short, plain words, may contain inline $...$ maths
+    math: str  # one LaTeX line, rendered with KaTeX (no $ delimiters)
 
-    kind: Literal["text", "definitions", "steps", "component", "freeform"]
+
+class Table(BaseModel):
+    headers: list[str]
+    rows: list[list[str]]
+
+
+class Block(BaseModel):
+    """One renderable unit. `data` by kind:
+
+    - definitions: {"terms": [Term, ...]}
+    - text: {"text": str}  (paragraphs split by blank lines, inline $...$ maths)
+    - table: {"headers": [str], "rows": [[str]]}
+    - steps: {"steps": [Step, ...]}
+    - component / freeform: Chunk 3
+    """
+
+    kind: Literal["text", "definitions", "table", "steps", "component", "freeform"]
     data: dict
 
 
 class MCQ(BaseModel):
     q: str
-    options: list[str] = Field(min_length=2)
+    options: list[str]
     answer: int
     concept: str
-
-    @model_validator(mode="after")
-    def _valid_question(self) -> "MCQ":
-        if len({o.strip().lower() for o in self.options}) != len(self.options):
-            raise ValueError("options must be unique")
-        if not 0 <= self.answer < len(self.options):
-            raise ValueError(f"answer index {self.answer} is out of range")
-        return self
 
 
 class Meta(BaseModel):
     format: Format | None = None
     tries: int = 0
     checks: dict[str, bool] = {}
+    check_failed: list[str] = []
     cost_usd: float = 0.0
     latency_ms: int = 0
+    step_latency_ms: dict[str, int] = {}
     models: list[str] = []
 
 
 class Explanation(BaseModel):
     title: str
-    definitions: list[Term] = Field(min_length=1)
+    definitions: list[Term]
     blocks: list[Block]
-    questions: list[MCQ] = Field(min_length=2, max_length=3)
+    questions: list[MCQ]
     meta: Meta
 
     @model_validator(mode="after")

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Rasma</title>
+  <!-- KaTeX 0.19.1 (latest on cdnjs, checked 12 Dec 2026). SRI hashes from the npm package. -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.css"
+        integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js"
+          integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js"
+          integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Rasma</h1>
+    <button id="new-page" class="btn secondary" type="button" hidden>New page</button>
+  </header>
+
+  <main>
+    <!-- Start screen -->
+    <section id="start" class="start">
+      <form id="upload-form" class="card" novalidate>
+        <h2>Explain a textbook page</h2>
+        <p class="muted">Upload a PDF, a screenshot or a photo of one page.</p>
+        <label class="file-pick">
+          <input id="file" type="file" accept="application/pdf,image/*">
+          <span id="file-label">Choose a PDF or image</span>
+        </label>
+        <label id="page-row" class="page-row" hidden>
+          Page number
+          <input id="page" type="number" inputmode="numeric" min="1" value="1">
+        </label>
+        <button id="explain" class="btn primary" type="submit" disabled>Explain this page</button>
+        <p id="error" class="error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <!-- Loading -->
+    <section id="loading" class="loading" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="stage">Reading the page…</p>
+      <p class="muted"><span id="elapsed">0</span> s · a full explanation takes 20–40 s</p>
+    </section>
+
+    <!-- Result: split view -->
+    <section id="result" class="split" hidden>
+      <div class="pane page-pane" id="page-pane">
+        <div class="pane-tools">
+          <button id="toggle-page" class="btn secondary narrow-only" type="button"
+                  aria-expanded="true">Hide page</button>
+          <button id="zoom-out" class="btn secondary" type="button" aria-label="Zoom out">−</button>
+          <button id="zoom-in" class="btn secondary" type="button" aria-label="Zoom in">+</button>
+        </div>
+        <div class="page-scroll" id="page-scroll">
+          <img id="page-img" alt="The uploaded textbook page">
+        </div>
+      </div>
+      <article class="pane explain-pane" id="explanation"></article>
+    </section>
+  </main>
+</body>
+</html>

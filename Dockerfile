@@ -10,6 +10,7 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --locked --no-dev --no-install-project
 
 COPY src ./src
+COPY web ./web
 RUN uv sync --locked --no-dev
 
 # Chunk 3: install Playwright Chromium here for the headless render check.

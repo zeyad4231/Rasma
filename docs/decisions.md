@@ -33,3 +33,7 @@ Notes:
 - `gpt-6.2-sol` also exists at the same price as `gpt-6.1-sol`; we keep `gpt-6.1-sol` as the spec says. Both ids are set in `.env` (`STRONG_MODEL`, `CHEAP_MODEL`), and the price table in `src/rasma/config.py` must be updated if they change.
 - SDK call: the **Responses API** (`client.responses.parse(model=..., input=[...], text_format=PydanticModel)`, result in `response.output_parsed`). OpenAI's migration guide says Responses is recommended for all new projects. Images go in as an `input_image` part with a base64 `data:image/png;base64,...` URL.
 - Package versions at the time (latest stable on PyPI): fastapi 0.168.0, uvicorn 0.56.0, pydantic 2.14.4, pydantic-settings 2.16.4, openai 3.68.0, pypdfium2 5.15.2, pillow 13.0.0, python-multipart 0.0.34, pytest 9.2.0, ruff 0.17.7, httpx 0.29.0.
+
+## Frontend versions (Chunk 2)
+
+Checked on **12 Dec 2026**: KaTeX **0.19.1** (latest on npm and cdnjs), loaded from cdnjs with SRI hashes computed from the npm package files (`katex.min.js`, `katex.min.css`, `contrib/auto-render.min.js`). The upload input uses `accept="application/pdf,image/*"` without `capture`, so iPad Safari offers Photo Library, Take Photo and Choose File.

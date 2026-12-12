@@ -1,0 +1,37 @@
+[project]
+name = "rasma"
+version = "0.1.0"
+description = "AI tutor that explains a textbook page in the format that fits each concept."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.0",
+    "uvicorn>=0.56.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "openai>=3.68.0",
+    "pypdfium2>=5.15.2",
+    "pillow>=13.0.0",
+    "python-multipart>=0.0.34",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+    "httpx>=0.29.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
